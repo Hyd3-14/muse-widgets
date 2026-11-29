@@ -21,6 +21,44 @@ Rules that apply to all components:
 - Derived values (totals, percentages) are computed at render time and are
   never stored in state.
 
+## Icons
+
+Icons are Lucide SVG (lucide-react 1.70.0, ISC) inlined into the
+fragment; no package or CDN script is loaded. The full store is
+[catalog/icons.jsonl](icons.jsonl) (2,321 icons, built by
+`tools/build-icons.py`) and is a lookup store, never a document to read
+whole. To use an icon:
+
+1. Pick a name from the role table below. If none fits, run
+   `tools/icon.py search <word>` (English keywords, plus the Japanese
+   terms in `tools/icon-synonyms.json`) — it prints at most five
+   candidate names.
+2. Fetch the exact markup with `tools/icon.py get <name...>` and paste
+   it unchanged. Never write icon paths from memory.
+3. Run the validator: it checks that every `svg.cw-icon` matches the
+   store exactly and sits in a container that also carries a text
+   label.
+
+Role table (role → name): date `calendar` / schedule `calendar-days` /
+time `clock` / duration `timer` / deadline, milestone `flag` / done
+`check` / done (emphasis) `circle-check` / verified `badge-check` /
+list `list-checks` / information `info` / warning `triangle-alert` /
+caution `circle-alert` / error `octagon-x` / next `arrow-right` /
+back `arrow-left` / refresh `refresh-cw` / money `wallet` / increase
+`trending-up` / decrease `trending-down` / chart `chart-column` /
+file `file-text` / folder `folder` / person `user` / people `users` /
+place `map-pin` / notification `bell` / mail `mail` / conversation
+`message-circle` / settings `settings` / search `search` / idea
+`lightbulb` / protection `shield` / lock `lock` / delete `trash-2` /
+edit `pencil` / branch `git-branch` / layers `layers` / book
+`book-open` / school `graduation-cap`.
+
+Rules: an icon never carries meaning alone — always pair it with a
+text label, inside a flex row (a badge or a `.cw-lab` label) so
+alignment comes from `align-items: center`. Color comes from
+`currentColor`. When an icon outside the role table starts recurring,
+add one row to the table; the store already holds every icon.
+
 ## Static components
 
 | Component | Template | Use it for |

@@ -23,6 +23,9 @@ The contract (see docs/state-bridge.md):
     and the folded-card palette colors, which likewise have no theme
     variable: they may appear only inside a `.pal-*` palette definition
     rule, as a light/dark pair feeding the --pal-* role variables.
+  - Icons (svg.cw-icon) must match an entry in catalog/icons.jsonl
+    exactly (fetch them with tools/icon.py, never hand-write paths) and
+    must sit in a container that also carries a text label.
   - An element filled with a neutral surface color must carry a border
     in --hatch-widget-border (or --hatch-widget-accent) in the same
     declaration block, so its outline survives both themes.
@@ -30,8 +33,10 @@ The contract (see docs/state-bridge.md):
 
 from __future__ import annotations
 
+import json
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 MAX_BYTES = 1_000_000
@@ -236,6 +241,114 @@ def surface_border_errors(text: str) -> list[str]:
     return errors
 
 
+ICON_STORE = Path(__file__).resolve().parent.parent / "catalog" / "icons.jsonl"
+VOID_TAGS = {"br", "hr", "img", "input", "meta", "link"}
+
+
+class _Node:
+    def __init__(self, tag: str, attrs: list) -> None:
+        self.tag = tag
+        self.attrs = dict(attrs)
+        self.children: list[_Node] = []
+        self.text: list[str] = []
+        self.parent: _Node | None = None
+
+    def all_text(self) -> str:
+        parts = list(self.text)
+        for child in self.children:
+            if child.tag != "svg":
+                parts.append(child.all_text())
+        return "".join(parts)
+
+
+class _Tree(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.root = _Node("root", [])
+        self.stack = [self.root]
+
+    def _add(self, tag: str, attrs: list) -> _Node:
+        node = _Node(tag, attrs)
+        node.parent = self.stack[-1]
+        self.stack[-1].children.append(node)
+        return node
+
+    def handle_starttag(self, tag, attrs):
+        node = self._add(tag, attrs)
+        if tag not in VOID_TAGS:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        self._add(tag, attrs)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i].tag == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if not any(node.tag == "svg" for node in self.stack):
+            self.stack[-1].text.append(data)
+
+
+def _serialize_icon(node: _Node) -> str:
+    parts = []
+    for child in node.children:
+        attrs = "".join(
+            f' {k}="{v}"' if v is not None else f" {k}"
+            for k, v in child.attrs.items())
+        if child.children:
+            parts.append(f"<{child.tag}{attrs}>{_serialize_icon(child)}</{child.tag}>")
+        else:
+            parts.append(f"<{child.tag}{attrs}/>")
+    return "".join(parts)
+
+
+def _find_icons(node: _Node, out: list[_Node]) -> None:
+    if node.tag == "svg" and "cw-icon" in node.attrs.get("class", "").split():
+        out.append(node)
+    for child in node.children:
+        _find_icons(child, out)
+
+
+def icon_errors(text: str) -> list[str]:
+    """Icons must be real Lucide icons from the store, with a text label.
+
+    An icon copied from tools/icon.py matches catalog/icons.jsonl exactly;
+    a hand-invented or edited path does not. The label check reads the
+    icon's parent element: it must carry visible text (or an aria-label),
+    because an icon alone must never carry the meaning.
+    """
+    if "cw-icon" not in text:
+        return []
+    if not ICON_STORE.exists():
+        return ["cw-icon used but catalog/icons.jsonl is missing; "
+                "build it with tools/build-icons.py"]
+    library = set()
+    with ICON_STORE.open() as fh:
+        for line in fh:
+            library.add(json.loads(line)["svg"])
+    tree = _Tree()
+    tree.feed(text)
+    icons: list[_Node] = []
+    _find_icons(tree.root, icons)
+    errors: list[str] = []
+    for icon in icons:
+        if _serialize_icon(icon) not in library:
+            errors.append(
+                "cw-icon svg is not in catalog/icons.jsonl; fetch the real "
+                "icon with tools/icon.py get <name> instead of writing paths")
+        parent = icon.parent
+        label = parent.all_text().strip() if parent else ""
+        if not label and not icon.attrs.get("aria-label") \
+                and not (parent and parent.attrs.get("aria-label")):
+            errors.append(
+                "cw-icon without a text label in its container; icons must "
+                "always accompany words, never carry meaning alone")
+    return errors
+
+
 def validate(path: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -259,6 +372,7 @@ def validate(path: Path) -> tuple[list[str], list[str]]:
                         "initial state will not be seeded")
     errors.extend(hardcoded_color_errors(text))
     errors.extend(surface_border_errors(text))
+    errors.extend(icon_errors(text))
     for match in re.finditer(r"""(?:src|href)\s*=\s*["'](https?://[^"']+)["']""", text):
         warnings.append(f"external resource {match.group(1)}: only stable public URLs survive replay; "
                         "signed or expiring URLs will break")
