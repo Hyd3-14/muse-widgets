@@ -13,7 +13,7 @@ permissions: {}
 
 jobs:
   triage:
-    uses: Hyd3-14/ci/.github/workflows/dependabot-triage.yml@2db96225c23d1c0762a8fa1ca5327120fb386558
+    uses: Hyd3-14/ci/.github/workflows/dependabot-triage.yml@2db96225c23d1c0762a8fa1ca5327120fb386558 # v1.0.0
     permissions:
       contents: read
       pull-requests: write
