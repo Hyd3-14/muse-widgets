@@ -41,7 +41,7 @@
 
 ## GitHub Actions baseline
 
-`.github/workflows/github-actions-static-checks.yml`は、`jactionlint`（ShellCheck連携。構文・型と、権限・timeoutなどのポリシーを`.github/jactionlint.yaml`で検査）、`zizmor`、`pinact`を検証します。`jactionlint`成功後、後2者を並列に実行し、集約jobで結果を1つのrequired checkへまとめます。
+`.github/workflows/github-actions-static-checks.yml`は、Hyd3-14/ci の reusable workflow を呼ぶ薄い caller です。実体は`jactionlint`（ShellCheck連携。構文・型と、権限・timeoutなどのポリシーを`.github/jactionlint.yaml`で検査）、`zizmor`、`pinact`を検証し、`jactionlint`成功後、後2者を並列に実行します。集約jobは caller 側に置き、結果を1つの required check「GitHub Actions Static Checks」へまとめます。reusable 経由の check run 名には caller の job id が接頭辞で付き、ruleset と Dependabot auto-merge が完全一致で参照する必須 check 名と合わなくなるためです。
 
 全workflowでは、次の規約を共通baselineとします。
 
