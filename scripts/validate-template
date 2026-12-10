@@ -282,9 +282,16 @@ for ecosystem, expected in expected_dependabot_labels.items():
         fail(f"Dependabotのlabel構成が標準と異なります: {ecosystem}: {sorted(actual)}")
 
 static_checks = Path(".github/workflows/github-actions-static-checks.yml").read_text(encoding="utf-8")
-for tool in ["jactionlint", "zizmor", "pinact"]:
-    if not re.search(rf'^\s+name:\s*{re.escape(tool)}\s*$', static_checks, flags=re.MULTILINE):
-        fail(f"GitHub Actions static checksに{tool} jobが必要です")
+# Hyd3-14/ci の reusable workflow を呼ぶ形では、3 tool の job は ci 側（sha固定）にあるため本文検査をしない。
+# 集約 job は必須 check 名の完全一致のため caller 側に必要で、その有無だけを検査する。
+static_checks_shared = "uses: Hyd3-14/ci/.github/workflows/github-actions-static-checks.yml@" in static_checks
+if static_checks_shared:
+    if not re.search(r'^\s+name:\s*GitHub Actions Static Checks\s*$', static_checks, flags=re.MULTILINE):
+        fail("GitHub Actions static checksに集約jobが必要です")
+else:
+    for tool in ["jactionlint", "zizmor", "pinact"]:
+        if not re.search(rf'^\s+name:\s*{re.escape(tool)}\s*$', static_checks, flags=re.MULTILINE):
+            fail(f"GitHub Actions static checksに{tool} jobが必要です")
 
 automerge = Path(".github/workflows/automerge-dependabot.yml").read_text(encoding="utf-8")
 # Hyd3-14/ci の reusable workflow を呼ぶ形では、実装は ci 側（sha固定）にあるため本文検査をしない

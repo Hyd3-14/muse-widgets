@@ -10,7 +10,7 @@ repository fileだけでは完了しないGitHub側の設定を記録します�
 - [ ] GitHub Actionsのdefault token permissionをread-onlyにする。
 - [ ] `Baseline static checks`、`GitHub Actions Static Checks`の実際のcheck名を確認する。
 - [ ] `scripts/apply-rulesets --repo OWNER/REPO --apply`でdefault branchのrulesetを適用する（宣言は`rulesets/default-branch.json`）。
-- [ ] `GitHub Actions Static Checks`が`jactionlint`成功後に`zizmor`、`pinact`を実行し、3結果を集約していることを確認する。
+- [ ] `GitHub Actions Static Checks`が Hyd3-14/ci の reusable workflow 経由で`jactionlint`成功後に`zizmor`、`pinact`を実行し、caller 側の集約jobが3結果を集約していることを確認する。
 - [ ] Dependabotの`Dependabot auto-merge eligibility` checkが`pull_request_target`側でminor/patchだけ成功し、`workflow_run`側でその最新結果を再確認していることを確認する。
 - [ ] DependabotのGitHub Actions更新がfull SHAとversion annotationを維持したPRになることを確認する。
 
