@@ -67,7 +67,7 @@ PR #35（#31〜#34の対応）と#44（目次生成、review label、CIの省略
 | `README.md`（現在の内容） | repo-template自身の説明になっている。生成先には別の短いREADME skeletonを渡す |
 | `LICENSE` | repo-template自身の公開用。生成先のprivate repositoryへMIT licenseが意図せず引き継がれる |
 | `scripts/validate-template` | label集合やIssue Formの数を固定で検査するため、生成先で足すと失敗する（基準5） |
-| `docs/operations/repo-baseline.md` | Hyd3 baseline全体の説明。正本はdotfilesの`docs/repository-baseline.md` |
+| `docs/operations/repo-baseline.md` | Hyd3 baseline全体の説明。基準になるのはdotfilesの`docs/repository-baseline.md` |
 | `rulesets/default-branch.example.json` | 参考例。rulesetの適用は生成直後の必須作業にしない |
 | `docs/base-boundary.md`（この文書） | template保守用の判断基準 |
 | `scripts/tests/`（`helpers.py`、`test_docs_toc.py`、`test_ci_changes.py`） | baseに残すhelperそのものの回帰test。生成先ではhelperを変更しない限り不要 |
