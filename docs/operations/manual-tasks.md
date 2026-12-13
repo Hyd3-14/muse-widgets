@@ -16,7 +16,7 @@ repository fileだけでは完了しないGitHub側の設定を記録します�
 
 ## Labels
 
-`.github/labels.yml`が宣言上の正本です。labelの軸は`type`、`priority`、`area`、`status`、`review`です。`status`はIssueの現在状態を表し、必要なOpen Issueに最大1つ付与します。
+`.github/labels.yml`を宣言の基準にします。labelの軸は`type`、`priority`、`area`、`status`、`review`です。`status`はIssueの現在状態を表し、必要なOpen Issueに最大1つ付与します。
 
 通常の初期同期はcreate/updateだけにします。`Sync Labels` workflowはmainへの関連変更時に自動実行され、初回や任意の再同期は`workflow_dispatch`でも実行できます。
 

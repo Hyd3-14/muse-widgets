@@ -24,7 +24,7 @@
 
 ## 責務
 
-- `repo-template`: README、軽量AGENTS、Issue Forms、PR template、labels、CI、Dependabotなど共通baseの正本。
+- `repo-template`: README、軽量AGENTS、Issue Forms、PR template、labels、CI、Dependabotなど共通baseの元になるファイル一式を置く場所。
 - `dotfiles`: `app`、`tooling`、`security`、`dotfiles-public-safe`などproject type固有overlayの管理元と、repo-preflight、repo-bootstrap、branch検査、publish workflow、drift検査など運用仕様と実行ロジックの管理元。overlayをrepo-templateに置かないのは、`Use this template`で作ったrepositoryに使わないoverlayまでコピーされるため。
 
 ## 共通仕様
@@ -55,7 +55,7 @@ Dependabotのmetadata取得・label付与とrequired check後のauto-mergeには
 
 ## Labels
 
-`.github/labels.yml`が宣言上の正本です。共通baselineは次の18 labelsです。
+`.github/labels.yml`を宣言の基準にします。共通baselineは次の18 labelsです。
 
 - `area: app`、`area: database`、`area: dependency`、`area: devex`、`area: ci`、`area: deployment`
 - `status: needs-discussion`、`status: blocked`、`status: in-review`、`status: on-hold`
@@ -68,7 +68,7 @@ Dependabotのmetadata取得・label付与とrequired check後のauto-mergeには
 
 既存labelを移行する場合は、共通scriptへrepo固有の対応表を埋め込まず、対象repoの実行時に`--rename OLD=NEW`を明示します。GitHub APIの改称を使うため、既存Issue/PRへの付与を保ったまま移行できます。削除を伴う場合は、先にdry-runで差分と利用状況を確認してください。
 
-`status:`は例外状態の印としてだけ使います。通常の進捗（未着手、作業中、完了）はGitHub ProjectsのStatus（Todo、In Progress、Done）を正本とし、Projectの組み込み自動化で動かします。完了はGitHub IssueのOpen/Closedを正本とし、`status: done`や`status: closed`は追加しません。
+`status:`は例外状態の印としてだけ使います。通常の進捗（未着手、作業中、完了）はGitHub ProjectsのStatus（Todo、In Progress、Done）を基準とし、Projectの組み込み自動化で動かします。完了はGitHub IssueのOpen/Closedで判断し、`status: done`や`status: closed`は追加しません。
 
 ### レビュー要求label
 
@@ -191,7 +191,7 @@ dotfiles側の`repo-preflight --agent`とcross-repo drift検査は、生成先re
 
 ## リポジトリ設定
 
-Pull Requestsのマージ方法やauto-mergeの可否などのリポジトリ設定は、`.github/repo-baseline.yml`の`repository_settings`が宣言上の正本です。共通baselineは次の値です。
+Pull Requestsのマージ方法やauto-mergeの可否などのリポジトリ設定は、`.github/repo-baseline.yml`の`repository_settings`を宣言の基準にします。共通baselineは次の値です。
 
 - マージ方法はmerge commit、squash、rebaseのすべてを許可する
 - `allow_auto_merge`はtrueとする。Dependabotのminor/patch更新の自動マージは、この設定が前提になる
