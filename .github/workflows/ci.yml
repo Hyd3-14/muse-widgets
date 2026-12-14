@@ -20,7 +20,7 @@ jobs:
   # 省略したjobはskippedとなり、required checkを満たす。判定基準はscripts/ci-changesを参照する。
   changes:
     name: Determine required checks
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -44,7 +44,7 @@ jobs:
 
   static-checks:
     name: Baseline static checks
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     permissions:
       contents: read
