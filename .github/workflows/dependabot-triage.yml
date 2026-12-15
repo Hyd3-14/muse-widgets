@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   triage:
-    uses: Hyd3-14/ci/.github/workflows/dependabot-triage.yml@2db96225c23d1c0762a8fa1ca5327120fb386558 # v1.0.0
+    uses: Hyd3-14/ci/.github/workflows/dependabot-triage.yml@0e672482e3a8488d1a5d183b91300f3e3724992e # v1.2.0
     permissions:
       contents: read
       pull-requests: write

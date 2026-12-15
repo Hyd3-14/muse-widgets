@@ -20,7 +20,7 @@ jobs:
   # 実体（jactionlint、zizmor、pinact）は Hyd3-14/ci の reusable workflow が持つ。
   # jactionlint の版と設定は、この repo の mise.lock と .github/jactionlint.yaml が正。
   checks:
-    uses: Hyd3-14/ci/.github/workflows/github-actions-static-checks.yml@e22008dcd573b9f0a1c5937a693b9ba0690086b6 # v1.1.0
+    uses: Hyd3-14/ci/.github/workflows/github-actions-static-checks.yml@0e672482e3a8488d1a5d183b91300f3e3724992e # v1.2.0
     permissions:
       contents: read
 
