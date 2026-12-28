@@ -29,13 +29,17 @@
     <a href="#calculator">calculator</a>
     <a href="#card">card</a>
     <a href="#chip-row">chip-row</a>
+    <a href="#choice-picker">choice-picker</a>
     <a href="#comparison-grid">comparison-grid</a>
     <a href="#conditional-comparison">conditional-comparison</a>
+    <a href="#decision-matrix">decision-matrix</a>
     <a href="#editable-checklist">editable-checklist</a>
     <a href="#folded-card">folded-card</a>
     <a href="#input-form">input-form</a>
     <a href="#interactive-chart">interactive-chart</a>
+    <a href="#pairwise-choice">pairwise-choice</a>
     <a href="#progress-bar">progress-bar</a>
+    <a href="#reorder-list">reorder-list</a>
     <a href="#segmented-control">segmented-control</a>
     <a href="#slider-linked-value">slider-linked-value</a>
     <a href="#tabs">tabs</a>
@@ -500,6 +504,167 @@ html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D3
 &lt;/body&gt;&lt;/html&gt;"></iframe>
   </section>
 
+  <section id="choice-picker">
+    <h2>choice-picker</h2>
+    <p class="note">One selection core: single or multi, as grid, list, or chips. <code>templates/choice-picker.html</code></p>
+    <iframe title="choice-picker" height="160" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;
+&lt;style&gt;
+  :root {
+    color-scheme: light dark;
+    --hatch-widget-bg: transparent;
+    --hatch-widget-surface: #ffffff;
+    --hatch-widget-surface-muted: #eef1f5;
+    --hatch-widget-text: #1c2430;
+    --hatch-widget-muted: #5b6572;
+    --hatch-widget-border: #d3d9e1;
+    --hatch-widget-accent: #0017c1;
+    --hatch-widget-on-accent: #ffffff;
+    --hatch-widget-focus: #0017c1;
+    --hatch-widget-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hatch-widget-surface: #1f2530;
+      --hatch-widget-surface-muted: #272f3d;
+      --hatch-widget-text: #f2f4f7;
+      --hatch-widget-muted: #a7b0be;
+      --hatch-widget-border: #3a4356;
+      --hatch-widget-accent: #7ea2ff;
+      --hatch-widget-on-accent: #0a0f1e;
+      --hatch-widget-focus: #7ea2ff;
+      --hatch-widget-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+  }
+  body { margin: 0; }
+&lt;/style&gt;
+
+&lt;script&gt;
+  window.hatchWidget = (function () {
+    var state = null;
+    return {
+      getState: function (defaults) {
+        if (state === null) state = JSON.parse(JSON.stringify(defaults));
+        return state;
+      },
+      setState: function (next) {
+        state = next;
+        window.dispatchEvent(new CustomEvent(&#x27;hatch-widget-state&#x27;, { detail: { state: state } }));
+      }
+    };
+  })();
+&lt;/script&gt;
+&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;mw-cp-root pal-soft&quot; style=&quot;box-sizing:border-box;padding:16px;border-radius:8px;background:var(--pal-outer);font-family:system-ui,-apple-system,&#x27;Segoe UI&#x27;,sans-serif;color:var(--pal-text);font-size:14px;&quot;&gt;
+  &lt;style&gt;
+.pal-soft{--pal-outer:#EFF3F6;--pal-inner:#FFFFFF;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#1D314C;--pal-muted:#5B7183}
+html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}
+@media (prefers-color-scheme: dark){html:not([data-theme]) .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}}
+
+    .mw-cp-root, .mw-cp-root *, .mw-cp-root *::before, .mw-cp-root *::after { box-sizing: border-box; }
+    .mw-cp-root button { transition:opacity 120ms ease, background 120ms ease, color 120ms ease; }
+    .mw-cp-root button:hover { opacity:.85; }
+    .mw-cp-root button:active { opacity:.7; }
+    .mw-cp-root button:focus-visible { outline:2px solid var(--pal-fold);outline-offset:2px; }
+    @media (prefers-reduced-motion: reduce) { .mw-cp-root button { transition:none; } }
+    .mw-cp-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+    @media (max-width:360px) { .mw-cp-grid { grid-template-columns:1fr; } }
+    .mw-cp-tile { appearance:none;background:var(--pal-outer);color:var(--pal-text);border:none;border-radius:8px;padding:12px;font:inherit;cursor:pointer;text-align:left;min-width:0;width:100%; }
+    .mw-cp-tile[aria-pressed=&quot;true&quot;] { background:var(--pal-fold);color:var(--pal-on-fold);font-weight:700; }
+    .mw-cp-tile[aria-pressed=&quot;true&quot;] .mw-cp-note { color:var(--pal-on-fold); }
+    .mw-cp-chip { appearance:none;background:var(--pal-outer);color:var(--pal-text);border:none;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer; }
+    .mw-cp-chip[aria-pressed=&quot;true&quot;] { background:var(--pal-fold);color:var(--pal-on-fold);font-weight:700; }
+  &lt;/style&gt;
+  &lt;div style=&quot;background:var(--pal-inner);border-radius:8px;padding:16px;&quot;&gt;
+    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;&quot;&gt;
+      &lt;span style=&quot;font-weight:700;&quot; id=&quot;mw-cp-title&quot;&gt;Pick the ones that apply&lt;/span&gt;
+      &lt;span id=&quot;mw-cp-count&quot; style=&quot;color:var(--pal-muted);font-size:13px;&quot;&gt;&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;mw-cp-body&quot; style=&quot;margin-top:12px;&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;color:var(--pal-muted);font-size:12px;margin-top:8px;&quot;&gt;One selection core, three presentations: set CONFIG.mode to &#x27;single&#x27; (radio behaviour) or &#x27;multi&#x27; (checkbox behaviour), and CONFIG.presentation to &#x27;grid&#x27;, &#x27;list&#x27;, or &#x27;chips&#x27;. Selections persist in widget state for the agent to read back.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+  (function () {
+    // Selection core: mode and presentation are configuration, not new components.
+    //   mode: &#x27;single&#x27; keeps at most one id; &#x27;multi&#x27; toggles ids freely.
+    //   presentation: &#x27;grid&#x27; = tiles (use for image-led options by adding a
+    //   visual block per option), &#x27;list&#x27; = full-width rows, &#x27;chips&#x27; = pills
+    //   for short labels. Radio buttons, checkboxes, segmented rows, filter
+    //   chips and image grids are all this core with a different pairing.
+    var CONFIG = { mode: &#x27;multi&#x27;, presentation: &#x27;grid&#x27; };
+    var OPTIONS = [
+      { id: &#x27;quiet&#x27;, label: &#x27;Quiet&#x27;, note: &#x27;Away from crowds&#x27; },
+      { id: &#x27;bright&#x27;, label: &#x27;Bright&#x27;, note: &#x27;Good light&#x27; },
+      { id: &#x27;spacious&#x27;, label: &#x27;Spacious&#x27;, note: &#x27;Room to spread out&#x27; },
+      { id: &#x27;cheap&#x27;, label: &#x27;Low cost&#x27;, note: &#x27;Keeps the budget&#x27; }
+    ];
+    var DEFAULTS = { selected: [] };
+    var bridge = window.hatchWidget;
+    var state = bridge ? bridge.getState(DEFAULTS) : Object.assign({}, DEFAULTS);
+    if (!Array.isArray(state.selected)) state = { selected: [] };
+    function toggle(id) {
+      var has = state.selected.indexOf(id) !== -1;
+      var next;
+      if (CONFIG.mode === &#x27;single&#x27;) {
+        next = has ? [] : [id];
+      } else {
+        next = has ? state.selected.filter(function (x) { return x !== id; }) : state.selected.concat([id]);
+      }
+      state = { selected: next };
+      if (bridge) bridge.setState(state);
+      render();
+    }
+    function render() {
+      document.getElementById(&#x27;mw-cp-title&#x27;).textContent =
+        CONFIG.mode === &#x27;single&#x27; ? &#x27;Pick one&#x27; : &#x27;Pick the ones that apply&#x27;;
+      var body = document.getElementById(&#x27;mw-cp-body&#x27;);
+      body.innerHTML = &#x27;&#x27;;
+      var wrap = document.createElement(&#x27;div&#x27;);
+      if (CONFIG.presentation === &#x27;grid&#x27;) { wrap.className = &#x27;mw-cp-grid&#x27;; }
+      else { wrap.style.cssText = &#x27;display:flex;flex-direction:&#x27; + (CONFIG.presentation === &#x27;chips&#x27; ? &#x27;row&#x27; : &#x27;column&#x27;) + &#x27;;flex-wrap:wrap;gap:8px;&#x27;; }
+      OPTIONS.forEach(function (opt) {
+        var picked = state.selected.indexOf(opt.id) !== -1;
+        var b = document.createElement(&#x27;button&#x27;);
+        b.type = &#x27;button&#x27;;
+        b.className = CONFIG.presentation === &#x27;chips&#x27; ? &#x27;mw-cp-chip&#x27; : &#x27;mw-cp-tile&#x27;;
+        b.setAttribute(&#x27;aria-pressed&#x27;, String(picked));
+        if (CONFIG.presentation === &#x27;chips&#x27;) {
+          b.textContent = opt.label + (picked ? &#x27; ✓&#x27; : &#x27;&#x27;);
+        } else {
+          var label = document.createElement(&#x27;div&#x27;);
+          label.textContent = opt.label + (picked ? &#x27; ✓&#x27; : &#x27;&#x27;);
+          label.style.cssText = &#x27;font-size:13px;&#x27;;
+          var note = document.createElement(&#x27;div&#x27;);
+          note.className = &#x27;mw-cp-note&#x27;;
+          note.textContent = opt.note;
+          note.style.cssText = &#x27;color:var(--pal-muted);font-size:12px;margin-top:4px;&#x27;;
+          b.appendChild(label);
+          b.appendChild(note);
+          if (CONFIG.presentation === &#x27;list&#x27;) b.style.width = &#x27;100%&#x27;;
+        }
+        b.addEventListener(&#x27;click&#x27;, function () { toggle(opt.id); });
+        wrap.appendChild(b);
+      });
+      body.appendChild(wrap);
+      document.getElementById(&#x27;mw-cp-count&#x27;).textContent = state.selected.length + &#x27; selected&#x27;;
+    }
+    window.addEventListener(&#x27;hatch-widget-state&#x27;, function (e) { state = e.detail.state; render(); });
+    render();
+  })();
+  &lt;/script&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  (function () {
+    function report() {
+      var h = document.documentElement.scrollHeight;
+      parent.postMessage({ mwHeight: h }, &#x27;*&#x27;);
+    }
+    window.addEventListener(&#x27;load&#x27;, report);
+    new ResizeObserver(report).observe(document.body);
+  })();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+  </section>
+
   <section id="comparison-grid">
     <h2>comparison-grid</h2>
     <p class="note">Two to four options side by side. <code>templates/comparison-grid.html</code></p>
@@ -700,6 +865,161 @@ html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D3
         + &#x27;&lt;tr style=&quot;color:var(--pal-muted);text-align:left;&quot;&gt;&lt;th style=&quot;padding:0 6px;&quot;&gt;Plan&lt;/th&gt;&lt;th style=&quot;padding:0 6px;&quot;&gt;Price&lt;/th&gt;&lt;th style=&quot;padding:0 6px;&quot;&gt;Limit&lt;/th&gt;&lt;/tr&gt;&#x27;
         + rows + &#x27;&lt;/table&gt;&#x27;
         + &#x27;&lt;div style=&quot;margin-top:10px;font-size:13px;&quot;&gt;&#x27; + (cond ? cond.reason : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+    }
+    window.addEventListener(&#x27;hatch-widget-state&#x27;, function (e) { state = e.detail.state; render(); });
+    render();
+  })();
+  &lt;/script&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  (function () {
+    function report() {
+      var h = document.documentElement.scrollHeight;
+      parent.postMessage({ mwHeight: h }, &#x27;*&#x27;);
+    }
+    window.addEventListener(&#x27;load&#x27;, report);
+    new ResizeObserver(report).observe(document.body);
+  })();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+  </section>
+
+  <section id="decision-matrix">
+    <h2>decision-matrix</h2>
+    <p class="note">Adopt / hold / reject verdicts for many candidates, tallied for read-back. <code>templates/decision-matrix.html</code></p>
+    <iframe title="decision-matrix" height="160" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;
+&lt;style&gt;
+  :root {
+    color-scheme: light dark;
+    --hatch-widget-bg: transparent;
+    --hatch-widget-surface: #ffffff;
+    --hatch-widget-surface-muted: #eef1f5;
+    --hatch-widget-text: #1c2430;
+    --hatch-widget-muted: #5b6572;
+    --hatch-widget-border: #d3d9e1;
+    --hatch-widget-accent: #0017c1;
+    --hatch-widget-on-accent: #ffffff;
+    --hatch-widget-focus: #0017c1;
+    --hatch-widget-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hatch-widget-surface: #1f2530;
+      --hatch-widget-surface-muted: #272f3d;
+      --hatch-widget-text: #f2f4f7;
+      --hatch-widget-muted: #a7b0be;
+      --hatch-widget-border: #3a4356;
+      --hatch-widget-accent: #7ea2ff;
+      --hatch-widget-on-accent: #0a0f1e;
+      --hatch-widget-focus: #7ea2ff;
+      --hatch-widget-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+  }
+  body { margin: 0; }
+&lt;/style&gt;
+
+&lt;script&gt;
+  window.hatchWidget = (function () {
+    var state = null;
+    return {
+      getState: function (defaults) {
+        if (state === null) state = JSON.parse(JSON.stringify(defaults));
+        return state;
+      },
+      setState: function (next) {
+        state = next;
+        window.dispatchEvent(new CustomEvent(&#x27;hatch-widget-state&#x27;, { detail: { state: state } }));
+      }
+    };
+  })();
+&lt;/script&gt;
+&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;mw-dm-root pal-soft&quot; style=&quot;box-sizing:border-box;padding:16px;border-radius:8px;background:var(--pal-outer);font-family:system-ui,-apple-system,&#x27;Segoe UI&#x27;,sans-serif;color:var(--pal-text);font-size:14px;&quot;&gt;
+  &lt;style&gt;
+.pal-soft{--pal-outer:#EFF3F6;--pal-inner:#FFFFFF;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#1D314C;--pal-muted:#5B7183}
+html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}
+@media (prefers-color-scheme: dark){html:not([data-theme]) .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}}
+
+    .mw-dm-root, .mw-dm-root *, .mw-dm-root *::before, .mw-dm-root *::after { box-sizing: border-box; }
+    .mw-dm-root button { transition:opacity 120ms ease, background 120ms ease, color 120ms ease; }
+    .mw-dm-root button:hover { opacity:.85; }
+    .mw-dm-root button:active { opacity:.7; }
+    .mw-dm-root button:focus-visible { outline:2px solid var(--pal-fold);outline-offset:2px; }
+    @media (prefers-reduced-motion: reduce) { .mw-dm-root button { transition:none; } }
+    .mw-dm-vbtn { appearance:none;background:var(--pal-outer);color:var(--pal-text);border:none;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap; }
+    .mw-dm-vbtn[aria-pressed=&quot;true&quot;] { background:var(--pal-fold);color:var(--pal-on-fold);font-weight:700; }
+  &lt;/style&gt;
+  &lt;div style=&quot;background:var(--pal-inner);border-radius:8px;padding:16px;&quot;&gt;
+    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;&quot;&gt;
+      &lt;span style=&quot;font-weight:700;&quot;&gt;Which candidates do we take?&lt;/span&gt;
+      &lt;span id=&quot;mw-dm-count&quot; style=&quot;color:var(--pal-muted);font-size:13px;&quot;&gt;&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;mw-dm-list&quot; style=&quot;margin-top:8px;&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;color:var(--pal-muted);font-size:12px;margin-top:8px;&quot;&gt;One verdict per candidate: Adopt, Hold, or Reject. Verdicts persist in widget state, so the agent can read back the tally instead of asking again.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+  (function () {
+    // Candidate definitions live in DATA; only the verdicts live in state.
+    var CANDIDATES = [
+      { id: &#x27;alpha&#x27;, label: &#x27;Candidate A&#x27;, note: &#x27;Strong fit, low cost&#x27; },
+      { id: &#x27;beta&#x27;, label: &#x27;Candidate B&#x27;, note: &#x27;Good fit, needs a trial first&#x27; },
+      { id: &#x27;gamma&#x27;, label: &#x27;Candidate C&#x27;, note: &#x27;Overlaps something already in use&#x27; },
+      { id: &#x27;delta&#x27;, label: &#x27;Candidate D&#x27;, note: &#x27;Promising, evidence is thin&#x27; }
+    ];
+    var VERDICTS = [
+      { id: &#x27;adopt&#x27;, label: &#x27;Adopt&#x27; },
+      { id: &#x27;hold&#x27;, label: &#x27;Hold&#x27; },
+      { id: &#x27;reject&#x27;, label: &#x27;Reject&#x27; }
+    ];
+    var DEFAULTS = { verdicts: {} };
+    var bridge = window.hatchWidget;
+    var state = bridge ? bridge.getState(DEFAULTS) : Object.assign({}, DEFAULTS);
+    if (!state.verdicts) state = { verdicts: {} };
+    function render() {
+      var list = document.getElementById(&#x27;mw-dm-list&#x27;);
+      list.innerHTML = &#x27;&#x27;;
+      CANDIDATES.forEach(function (cand) {
+        var row = document.createElement(&#x27;div&#x27;);
+        row.style.cssText = &#x27;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--pal-outer);flex-wrap:wrap;&#x27;;
+        var text = document.createElement(&#x27;div&#x27;);
+        text.style.cssText = &#x27;min-width:0;flex:1 1 140px;&#x27;;
+        var name = document.createElement(&#x27;div&#x27;);
+        name.textContent = cand.label;
+        name.style.fontWeight = &#x27;700&#x27;;
+        name.style.fontSize = &#x27;13px&#x27;;
+        var note = document.createElement(&#x27;div&#x27;);
+        note.textContent = cand.note;
+        note.style.cssText = &#x27;color:var(--pal-muted);font-size:12px;&#x27;;
+        text.appendChild(name);
+        text.appendChild(note);
+        var group = document.createElement(&#x27;div&#x27;);
+        group.style.cssText = &#x27;display:flex;gap:6px;flex-wrap:wrap;&#x27;;
+        group.setAttribute(&#x27;role&#x27;, &#x27;group&#x27;);
+        group.setAttribute(&#x27;aria-label&#x27;, cand.label);
+        VERDICTS.forEach(function (v) {
+          var b = document.createElement(&#x27;button&#x27;);
+          b.type = &#x27;button&#x27;;
+          b.className = &#x27;mw-dm-vbtn&#x27;;
+          b.textContent = v.label;
+          b.setAttribute(&#x27;aria-pressed&#x27;, String(state.verdicts[cand.id] === v.id));
+          b.addEventListener(&#x27;click&#x27;, function () {
+            var next = Object.assign({}, state.verdicts);
+            if (next[cand.id] === v.id) { delete next[cand.id]; } else { next[cand.id] = v.id; }
+            state = { verdicts: next };
+            if (bridge) bridge.setState(state);
+            render();
+          });
+          group.appendChild(b);
+        });
+        row.appendChild(text);
+        row.appendChild(group);
+        list.appendChild(row);
+      });
+      var counts = { adopt: 0, hold: 0, reject: 0 };
+      Object.keys(state.verdicts).forEach(function (k) { if (counts[state.verdicts[k]] !== undefined) counts[state.verdicts[k]]++; });
+      var decided = counts.adopt + counts.hold + counts.reject;
+      document.getElementById(&#x27;mw-dm-count&#x27;).textContent =
+        decided + &#x27; of &#x27; + CANDIDATES.length + &#x27; decided · Adopt &#x27; + counts.adopt + &#x27; / Hold &#x27; + counts.hold + &#x27; / Reject &#x27; + counts.reject;
     }
     window.addEventListener(&#x27;hatch-widget-state&#x27;, function (e) { state = e.detail.state; render(); });
     render();
@@ -1176,6 +1496,140 @@ html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D3
 &lt;/body&gt;&lt;/html&gt;"></iframe>
   </section>
 
+  <section id="pairwise-choice">
+    <h2>pairwise-choice</h2>
+    <p class="note">Exactly two options, and the reader&#x27;s pick is the answer. <code>templates/pairwise-choice.html</code></p>
+    <iframe title="pairwise-choice" height="160" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;
+&lt;style&gt;
+  :root {
+    color-scheme: light dark;
+    --hatch-widget-bg: transparent;
+    --hatch-widget-surface: #ffffff;
+    --hatch-widget-surface-muted: #eef1f5;
+    --hatch-widget-text: #1c2430;
+    --hatch-widget-muted: #5b6572;
+    --hatch-widget-border: #d3d9e1;
+    --hatch-widget-accent: #0017c1;
+    --hatch-widget-on-accent: #ffffff;
+    --hatch-widget-focus: #0017c1;
+    --hatch-widget-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hatch-widget-surface: #1f2530;
+      --hatch-widget-surface-muted: #272f3d;
+      --hatch-widget-text: #f2f4f7;
+      --hatch-widget-muted: #a7b0be;
+      --hatch-widget-border: #3a4356;
+      --hatch-widget-accent: #7ea2ff;
+      --hatch-widget-on-accent: #0a0f1e;
+      --hatch-widget-focus: #7ea2ff;
+      --hatch-widget-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+  }
+  body { margin: 0; }
+&lt;/style&gt;
+
+&lt;script&gt;
+  window.hatchWidget = (function () {
+    var state = null;
+    return {
+      getState: function (defaults) {
+        if (state === null) state = JSON.parse(JSON.stringify(defaults));
+        return state;
+      },
+      setState: function (next) {
+        state = next;
+        window.dispatchEvent(new CustomEvent(&#x27;hatch-widget-state&#x27;, { detail: { state: state } }));
+      }
+    };
+  })();
+&lt;/script&gt;
+&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;mw-pw-root pal-soft&quot; style=&quot;box-sizing:border-box;padding:16px;border-radius:8px;background:var(--pal-outer);font-family:system-ui,-apple-system,&#x27;Segoe UI&#x27;,sans-serif;color:var(--pal-text);font-size:14px;&quot;&gt;
+  &lt;style&gt;
+.pal-soft{--pal-outer:#EFF3F6;--pal-inner:#FFFFFF;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#1D314C;--pal-muted:#5B7183}
+html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}
+@media (prefers-color-scheme: dark){html:not([data-theme]) .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}}
+
+    .mw-pw-root, .mw-pw-root *, .mw-pw-root *::before, .mw-pw-root *::after { box-sizing: border-box; }
+    .mw-pw-root button { transition:opacity 120ms ease, background 120ms ease, color 120ms ease; }
+    .mw-pw-root button:hover { opacity:.85; }
+    .mw-pw-root button:active { opacity:.7; }
+    .mw-pw-root button:focus-visible { outline:2px solid var(--pal-fold);outline-offset:2px; }
+    @media (prefers-reduced-motion: reduce) { .mw-pw-root button { transition:none; } }
+    .mw-pw-grid { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+    @media (max-width:560px) { .mw-pw-grid { grid-template-columns:1fr; } }
+    .mw-pw-card { appearance:none;text-align:left;background:var(--pal-outer);color:var(--pal-text);border:none;border-radius:8px;padding:16px;font:inherit;cursor:pointer;width:100%;min-width:0; }
+    .mw-pw-card[aria-pressed=&quot;true&quot;] { background:var(--pal-fold);color:var(--pal-on-fold); }
+    .mw-pw-card[aria-pressed=&quot;true&quot;] .mw-pw-note { color:var(--pal-on-fold); }
+  &lt;/style&gt;
+  &lt;div style=&quot;background:var(--pal-inner);border-radius:8px;padding:16px;&quot;&gt;
+    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;&quot;&gt;
+      &lt;span style=&quot;font-weight:700;&quot;&gt;Which of the two?&lt;/span&gt;
+      &lt;span id=&quot;mw-pw-pick&quot; style=&quot;color:var(--pal-muted);font-size:13px;&quot;&gt;Not chosen yet&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;mw-pw-grid&quot; id=&quot;mw-pw-grid&quot; style=&quot;margin-top:12px;&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;color:var(--pal-muted);font-size:12px;margin-top:8px;&quot;&gt;Exactly two options, compared on the same points. Tapping one records the pick in widget state; tap it again to clear it. Use the static comparison grid when no pick is needed.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+  (function () {
+    // Option definitions live in DATA; only the picked id lives in state.
+    var OPTIONS = [
+      { id: &#x27;a&#x27;, label: &#x27;Option A — Simple&#x27;, points: [&#x27;Ships this week&#x27;, &#x27;Covers the main case only&#x27;, &#x27;Cheap to change later&#x27;] },
+      { id: &#x27;b&#x27;, label: &#x27;Option B — Rich&#x27;, points: [&#x27;Ships next week&#x27;, &#x27;Covers edge cases too&#x27;, &#x27;Costly to change later&#x27;] }
+    ];
+    var DEFAULTS = { selected: null };
+    var bridge = window.hatchWidget;
+    var state = bridge ? bridge.getState(DEFAULTS) : Object.assign({}, DEFAULTS);
+    function render() {
+      var grid = document.getElementById(&#x27;mw-pw-grid&#x27;);
+      grid.innerHTML = &#x27;&#x27;;
+      OPTIONS.forEach(function (opt) {
+        var picked = state.selected === opt.id;
+        var card = document.createElement(&#x27;button&#x27;);
+        card.type = &#x27;button&#x27;;
+        card.className = &#x27;mw-pw-card&#x27;;
+        card.setAttribute(&#x27;aria-pressed&#x27;, String(picked));
+        var title = document.createElement(&#x27;div&#x27;);
+        title.textContent = opt.label + (picked ? &#x27; — Chosen&#x27; : &#x27;&#x27;);
+        title.style.cssText = &#x27;font-weight:700;font-size:13px;margin-bottom:8px;&#x27;;
+        card.appendChild(title);
+        opt.points.forEach(function (p) {
+          var line = document.createElement(&#x27;div&#x27;);
+          line.className = &#x27;mw-pw-note&#x27;;
+          line.textContent = &#x27;· &#x27; + p;
+          line.style.cssText = &#x27;color:var(--pal-muted);font-size:12px;line-height:1.6;&#x27;;
+          card.appendChild(line);
+        });
+        card.addEventListener(&#x27;click&#x27;, function () {
+          state = { selected: picked ? null : opt.id };
+          if (bridge) bridge.setState(state);
+          render();
+        });
+        grid.appendChild(card);
+      });
+      var current = OPTIONS.filter(function (o) { return o.id === state.selected; })[0];
+      document.getElementById(&#x27;mw-pw-pick&#x27;).textContent = current ? &#x27;Chosen: &#x27; + current.label : &#x27;Not chosen yet&#x27;;
+    }
+    window.addEventListener(&#x27;hatch-widget-state&#x27;, function (e) { state = e.detail.state; render(); });
+    render();
+  })();
+  &lt;/script&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  (function () {
+    function report() {
+      var h = document.documentElement.scrollHeight;
+      parent.postMessage({ mwHeight: h }, &#x27;*&#x27;);
+    }
+    window.addEventListener(&#x27;load&#x27;, report);
+    new ResizeObserver(report).observe(document.body);
+  })();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+  </section>
+
   <section id="progress-bar">
     <h2>progress-bar</h2>
     <p class="note">Segmented progress, always with counts in words. <code>templates/progress-bar.html</code></p>
@@ -1243,6 +1697,165 @@ html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D3
     &lt;span style=&quot;flex:1;height:8px;border-radius:4px;background:var(--pal-inner);&quot;&gt;&lt;/span&gt;
   &lt;/div&gt;
   &lt;div style=&quot;margin-top:8px;color:var(--pal-muted);font-size:13px;&quot;&gt;Segmented bars read faster than percentages. Always pair the bar with the counts in words.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  (function () {
+    function report() {
+      var h = document.documentElement.scrollHeight;
+      parent.postMessage({ mwHeight: h }, &#x27;*&#x27;);
+    }
+    window.addEventListener(&#x27;load&#x27;, report);
+    new ResizeObserver(report).observe(document.body);
+  })();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+  </section>
+
+  <section id="reorder-list">
+    <h2>reorder-list</h2>
+    <p class="note">Rank items with up and down buttons; the order is read back. <code>templates/reorder-list.html</code></p>
+    <iframe title="reorder-list" height="160" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;
+&lt;style&gt;
+  :root {
+    color-scheme: light dark;
+    --hatch-widget-bg: transparent;
+    --hatch-widget-surface: #ffffff;
+    --hatch-widget-surface-muted: #eef1f5;
+    --hatch-widget-text: #1c2430;
+    --hatch-widget-muted: #5b6572;
+    --hatch-widget-border: #d3d9e1;
+    --hatch-widget-accent: #0017c1;
+    --hatch-widget-on-accent: #ffffff;
+    --hatch-widget-focus: #0017c1;
+    --hatch-widget-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hatch-widget-surface: #1f2530;
+      --hatch-widget-surface-muted: #272f3d;
+      --hatch-widget-text: #f2f4f7;
+      --hatch-widget-muted: #a7b0be;
+      --hatch-widget-border: #3a4356;
+      --hatch-widget-accent: #7ea2ff;
+      --hatch-widget-on-accent: #0a0f1e;
+      --hatch-widget-focus: #7ea2ff;
+      --hatch-widget-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+  }
+  body { margin: 0; }
+&lt;/style&gt;
+
+&lt;script&gt;
+  window.hatchWidget = (function () {
+    var state = null;
+    return {
+      getState: function (defaults) {
+        if (state === null) state = JSON.parse(JSON.stringify(defaults));
+        return state;
+      },
+      setState: function (next) {
+        state = next;
+        window.dispatchEvent(new CustomEvent(&#x27;hatch-widget-state&#x27;, { detail: { state: state } }));
+      }
+    };
+  })();
+&lt;/script&gt;
+&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;mw-ro-root pal-soft&quot; style=&quot;box-sizing:border-box;padding:16px;border-radius:8px;background:var(--pal-outer);font-family:system-ui,-apple-system,&#x27;Segoe UI&#x27;,sans-serif;color:var(--pal-text);font-size:14px;&quot;&gt;
+  &lt;style&gt;
+.pal-soft{--pal-outer:#EFF3F6;--pal-inner:#FFFFFF;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#1D314C;--pal-muted:#5B7183}
+html[data-theme=&quot;dark&quot;] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}
+@media (prefers-color-scheme: dark){html:not([data-theme]) .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}}
+
+    .mw-ro-root, .mw-ro-root *, .mw-ro-root *::before, .mw-ro-root *::after { box-sizing: border-box; }
+    .mw-ro-root button { transition:opacity 120ms ease, background 120ms ease, color 120ms ease; }
+    .mw-ro-root button:hover { opacity:.85; }
+    .mw-ro-root button:active { opacity:.7; }
+    .mw-ro-root button:focus-visible { outline:2px solid var(--pal-fold);outline-offset:2px; }
+    .mw-ro-root button:disabled { opacity:.35;cursor:default; }
+    @media (prefers-reduced-motion: reduce) { .mw-ro-root button { transition:none; } }
+    .mw-ro-mbtn { appearance:none;background:var(--pal-outer);color:var(--pal-text);border:none;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;min-width:36px; }
+  &lt;/style&gt;
+  &lt;div style=&quot;background:var(--pal-inner);border-radius:8px;padding:16px;&quot;&gt;
+    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;&quot;&gt;
+      &lt;span style=&quot;font-weight:700;&quot;&gt;Put these in priority order&lt;/span&gt;
+      &lt;span id=&quot;mw-ro-top&quot; style=&quot;color:var(--pal-muted);font-size:13px;&quot;&gt;&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;mw-ro-list&quot; style=&quot;margin-top:8px;&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;color:var(--pal-muted);font-size:12px;margin-top:8px;&quot;&gt;Move items with the up and down buttons — no drag, no swipe, so nothing competes with the app&#x27;s own gestures. The order persists in widget state for the agent to read back.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+  (function () {
+    // Item definitions live in DATA; only their order (a list of ids) lives in state.
+    var ITEMS = [
+      { id: &#x27;write&#x27;, label: &#x27;Write the draft&#x27;, note: &#x27;Due first&#x27; },
+      { id: &#x27;review&#x27;, label: &#x27;Review the figures&#x27;, note: &#x27;Needs the draft&#x27; },
+      { id: &#x27;submit&#x27;, label: &#x27;Submit&#x27;, note: &#x27;Fixed deadline&#x27; },
+      { id: &#x27;archive&#x27;, label: &#x27;Archive the sources&#x27;, note: &#x27;Any time&#x27; }
+    ];
+    var BY_ID = {};
+    ITEMS.forEach(function (i) { BY_ID[i.id] = i; });
+    var DEFAULTS = { order: ITEMS.map(function (i) { return i.id; }) };
+    var bridge = window.hatchWidget;
+    var state = bridge ? bridge.getState(DEFAULTS) : Object.assign({}, DEFAULTS);
+    if (!Array.isArray(state.order) || state.order.length !== ITEMS.length) state = Object.assign({}, DEFAULTS);
+    function move(idx, delta) {
+      var next = state.order.slice();
+      var j = idx + delta;
+      if (j &lt; 0 || j &gt;= next.length) return;
+      var tmp = next[idx]; next[idx] = next[j]; next[j] = tmp;
+      state = { order: next };
+      if (bridge) bridge.setState(state);
+      render();
+    }
+    function render() {
+      var list = document.getElementById(&#x27;mw-ro-list&#x27;);
+      list.innerHTML = &#x27;&#x27;;
+      state.order.forEach(function (id, idx) {
+        var item = BY_ID[id];
+        if (!item) return;
+        var row = document.createElement(&#x27;div&#x27;);
+        row.style.cssText = &#x27;display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--pal-outer);&#x27;;
+        var rank = document.createElement(&#x27;span&#x27;);
+        rank.textContent = String(idx + 1);
+        rank.style.cssText = &#x27;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--pal-fold);color:var(--pal-on-fold);font-size:12px;font-weight:700;flex:none;&#x27;;
+        var text = document.createElement(&#x27;div&#x27;);
+        text.style.cssText = &#x27;min-width:0;flex:1;&#x27;;
+        var name = document.createElement(&#x27;div&#x27;);
+        name.textContent = item.label;
+        name.style.cssText = &#x27;font-weight:700;font-size:13px;&#x27;;
+        var note = document.createElement(&#x27;div&#x27;);
+        note.textContent = item.note;
+        note.style.cssText = &#x27;color:var(--pal-muted);font-size:12px;&#x27;;
+        text.appendChild(name);
+        text.appendChild(note);
+        var up = document.createElement(&#x27;button&#x27;);
+        up.type = &#x27;button&#x27;;
+        up.className = &#x27;mw-ro-mbtn&#x27;;
+        up.textContent = &#x27;↑&#x27;;
+        up.setAttribute(&#x27;aria-label&#x27;, &#x27;Move &#x27; + item.label + &#x27; up&#x27;);
+        up.disabled = idx === 0;
+        up.addEventListener(&#x27;click&#x27;, function () { move(idx, -1); });
+        var down = document.createElement(&#x27;button&#x27;);
+        down.type = &#x27;button&#x27;;
+        down.className = &#x27;mw-ro-mbtn&#x27;;
+        down.textContent = &#x27;↓&#x27;;
+        down.setAttribute(&#x27;aria-label&#x27;, &#x27;Move &#x27; + item.label + &#x27; down&#x27;);
+        down.disabled = idx === state.order.length - 1;
+        down.addEventListener(&#x27;click&#x27;, function () { move(idx, 1); });
+        row.appendChild(rank);
+        row.appendChild(text);
+        row.appendChild(up);
+        row.appendChild(down);
+        list.appendChild(row);
+      });
+      var top = BY_ID[state.order[0]];
+      document.getElementById(&#x27;mw-ro-top&#x27;).textContent = top ? &#x27;Top: &#x27; + top.label : &#x27;&#x27;;
+    }
+    window.addEventListener(&#x27;hatch-widget-state&#x27;, function (e) { state = e.detail.state; render(); });
+    render();
+  })();
+  &lt;/script&gt;
 &lt;/div&gt;
 
 &lt;script&gt;

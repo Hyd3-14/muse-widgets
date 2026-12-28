@@ -25,6 +25,20 @@ Fire when at least one signal is present:
 | One dataset, several metrics worth viewing | Interactive chart |
 | Long content in a few clear sections | Tabs |
 | A few short answers to collect before acting | Input form |
+| Many candidates, each needing an adopt / hold / reject verdict | Decision matrix |
+| Items the user needs to rank or put in priority order | Reorder list |
+| Exactly two options, and the user's pick itself is the answer | Pairwise choice |
+| Pick one, pick many, or pick from image-led options, beyond what a segmented control carries | Choice picker (single / multi; grid, list, or chips) |
+
+For these answer components, the criterion is narrower than for diagrams:
+fire only when the widget reduces the user's reading, choosing, or typing
+burden. One question gets one widget, the question's heading lives inside
+the widget (not in the surrounding text), and the answer persists in state
+so it can be read back and tallied on a later turn. Never use swipe or
+long-press interactions; they compete with the app's own gestures. When a
+dedicated Muse widget already covers the shape (map, agenda, product
+cards, tap-to-reply option buttons), route to that instead of rebuilding
+it in HTML.
 
 When a signal matches, produce the widget by default. The exception is a
 light question: a one-line factual answer stays text no matter what.

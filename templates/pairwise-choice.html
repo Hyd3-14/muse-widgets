@@ -1,0 +1,71 @@
+<div class="mw-pw-root pal-soft" style="box-sizing:border-box;padding:16px;border-radius:8px;background:var(--pal-outer);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--pal-text);font-size:14px;">
+  <style>
+.pal-soft{--pal-outer:#EFF3F6;--pal-inner:#FFFFFF;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#1D314C;--pal-muted:#5B7183}
+html[data-theme="dark"] .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}
+@media (prefers-color-scheme: dark){html:not([data-theme]) .pal-soft{--pal-outer:#0F222B;--pal-inner:#1D314C;--pal-fold:#4B9CB1;--pal-on-fold:#FFFFFF;--pal-text:#EFF6F8;--pal-muted:#A9C4CE}}
+
+    .mw-pw-root, .mw-pw-root *, .mw-pw-root *::before, .mw-pw-root *::after { box-sizing: border-box; }
+    .mw-pw-root button { transition:opacity 120ms ease, background 120ms ease, color 120ms ease; }
+    .mw-pw-root button:hover { opacity:.85; }
+    .mw-pw-root button:active { opacity:.7; }
+    .mw-pw-root button:focus-visible { outline:2px solid var(--pal-fold);outline-offset:2px; }
+    @media (prefers-reduced-motion: reduce) { .mw-pw-root button { transition:none; } }
+    .mw-pw-grid { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+    @media (max-width:560px) { .mw-pw-grid { grid-template-columns:1fr; } }
+    .mw-pw-card { appearance:none;text-align:left;background:var(--pal-outer);color:var(--pal-text);border:none;border-radius:8px;padding:16px;font:inherit;cursor:pointer;width:100%;min-width:0; }
+    .mw-pw-card[aria-pressed="true"] { background:var(--pal-fold);color:var(--pal-on-fold); }
+    .mw-pw-card[aria-pressed="true"] .mw-pw-note { color:var(--pal-on-fold); }
+  </style>
+  <div style="background:var(--pal-inner);border-radius:8px;padding:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
+      <span style="font-weight:700;">Which of the two?</span>
+      <span id="mw-pw-pick" style="color:var(--pal-muted);font-size:13px;">Not chosen yet</span>
+    </div>
+    <div class="mw-pw-grid" id="mw-pw-grid" style="margin-top:12px;"></div>
+    <div style="color:var(--pal-muted);font-size:12px;margin-top:8px;">Exactly two options, compared on the same points. Tapping one records the pick in widget state; tap it again to clear it. Use the static comparison grid when no pick is needed.</div>
+  </div>
+  <script>
+  (function () {
+    // Option definitions live in DATA; only the picked id lives in state.
+    var OPTIONS = [
+      { id: 'a', label: 'Option A — Simple', points: ['Ships this week', 'Covers the main case only', 'Cheap to change later'] },
+      { id: 'b', label: 'Option B — Rich', points: ['Ships next week', 'Covers edge cases too', 'Costly to change later'] }
+    ];
+    var DEFAULTS = { selected: null };
+    var bridge = window.hatchWidget;
+    var state = bridge ? bridge.getState(DEFAULTS) : Object.assign({}, DEFAULTS);
+    function render() {
+      var grid = document.getElementById('mw-pw-grid');
+      grid.innerHTML = '';
+      OPTIONS.forEach(function (opt) {
+        var picked = state.selected === opt.id;
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mw-pw-card';
+        card.setAttribute('aria-pressed', String(picked));
+        var title = document.createElement('div');
+        title.textContent = opt.label + (picked ? ' — Chosen' : '');
+        title.style.cssText = 'font-weight:700;font-size:13px;margin-bottom:8px;';
+        card.appendChild(title);
+        opt.points.forEach(function (p) {
+          var line = document.createElement('div');
+          line.className = 'mw-pw-note';
+          line.textContent = '· ' + p;
+          line.style.cssText = 'color:var(--pal-muted);font-size:12px;line-height:1.6;';
+          card.appendChild(line);
+        });
+        card.addEventListener('click', function () {
+          state = { selected: picked ? null : opt.id };
+          if (bridge) bridge.setState(state);
+          render();
+        });
+        grid.appendChild(card);
+      });
+      var current = OPTIONS.filter(function (o) { return o.id === state.selected; })[0];
+      document.getElementById('mw-pw-pick').textContent = current ? 'Chosen: ' + current.label : 'Not chosen yet';
+    }
+    window.addEventListener('hatch-widget-state', function (e) { state = e.detail.state; render(); });
+    render();
+  })();
+  </script>
+</div>
