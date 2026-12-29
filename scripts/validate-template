@@ -63,7 +63,7 @@ required = [
     Path(".gitignore"),
     Path(".github/dependabot.yml"),
     Path(".github/repo-baseline.yml"),
-    Path(".github/jactionlint.yaml"),
+    Path(".github/arbitre.yaml"),
     Path(".github/labels.yml"),
     Path(".github/workflows/ci.yml"),
     Path(".github/workflows/dependabot-triage.yml"),
@@ -95,10 +95,10 @@ for tool in ["gitleaks", "shellcheck"]:
         fail(f"mise.tomlに{tool}のversion固定が必要です")
     if f"[[tools.{tool}]]" not in Path("mise.lock").read_text(encoding="utf-8"):
         fail(f"mise.lockに{tool}がありません。mise lockを実行してください")
-if '"github:jdx/jactionlint"' not in mise_config:
-    fail("mise.tomlにjactionlint（github:jdx/jactionlint）のversion固定が必要です")
-if '[[tools."github:jdx/jactionlint"]]' not in Path("mise.lock").read_text(encoding="utf-8"):
-    fail("mise.lockにjactionlintがありません。mise lockを実行してください")
+if '"github:jdx/arbitre"' not in mise_config:
+    fail("mise.tomlにarbitre（github:jdx/arbitre）のversion固定が必要です")
+if '[[tools."github:jdx/arbitre"]]' not in Path("mise.lock").read_text(encoding="utf-8"):
+    fail("mise.lockにarbitreがありません。mise lockを実行してください")
 for task in ["validate", '"baseline:check"', '"docs:check"', "fmt", "lint", '"secrets:scan"', "test"]:
     if f"[tasks.{task}]" not in mise_config:
         fail(f"mise.tomlに{task} taskが必要です")
@@ -289,7 +289,7 @@ if static_checks_shared:
     if not re.search(r'^\s+name:\s*GitHub Actions Static Checks\s*$', static_checks, flags=re.MULTILINE):
         fail("GitHub Actions static checksに集約jobが必要です")
 else:
-    for tool in ["jactionlint", "zizmor", "pinact"]:
+    for tool in ["arbitre", "zizmor", "pinact"]:
         if not re.search(rf'^\s+name:\s*{re.escape(tool)}\s*$', static_checks, flags=re.MULTILINE):
             fail(f"GitHub Actions static checksに{tool} jobが必要です")
 

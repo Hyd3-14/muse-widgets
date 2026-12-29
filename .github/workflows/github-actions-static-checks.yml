@@ -17,10 +17,10 @@ concurrency:
 
 
 jobs:
-  # 実体（jactionlint、zizmor、pinact）は Hyd3-14/ci の reusable workflow が持つ。
-  # jactionlint の版と設定は、この repo の mise.lock と .github/jactionlint.yaml が正。
+  # 実体（arbitre、zizmor、pinact）は Hyd3-14/ci の reusable workflow が持つ。
+  # arbitre の版と設定は、この repo の mise.lock と .github/arbitre.yaml が正。
   checks:
-    uses: Hyd3-14/ci/.github/workflows/github-actions-static-checks.yml@0e672482e3a8488d1a5d183b91300f3e3724992e # v1.2.0
+    uses: Hyd3-14/ci/.github/workflows/github-actions-static-checks.yml@deaf3f7c4f2ea9d637cb7d7f36215bafeca903d3 # v1.6.0
     permissions:
       contents: read
 

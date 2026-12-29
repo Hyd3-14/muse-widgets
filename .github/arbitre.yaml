@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/jactionlint/main/schema/jactionlint-config.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/arbitre/main/schema/arbitre-config.json
 # Workflowの構文・型（旧actionlint）と権限・timeout・SHA固定などのポリシー（旧ghalint）を検査する。
-# dotfilesの.github/jactionlint.yamlと同じ方針。
+# dotfilesのActions静的検査設定と同じ方針。
 profile: default
 rules:
   # ghalintのjob_secretsに当たる検査。jobのenvにsecretを置くと全stepから読めるため、

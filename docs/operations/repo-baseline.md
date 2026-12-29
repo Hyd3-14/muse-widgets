@@ -41,7 +41,7 @@
 
 ## GitHub Actions baseline
 
-`.github/workflows/github-actions-static-checks.yml`は、Hyd3-14/ci の reusable workflow を呼ぶ薄い caller です。実体は`jactionlint`（ShellCheck連携。構文・型と、権限・timeoutなどのポリシーを`.github/jactionlint.yaml`で検査）、`zizmor`、`pinact`を検証し、`jactionlint`成功後、後2者を並列に実行します。集約jobは caller 側に置き、結果を1つの required check「GitHub Actions Static Checks」へまとめます。reusable 経由の check run 名には caller の job id が接頭辞で付き、ruleset と Dependabot auto-merge が完全一致で参照する必須 check 名と合わなくなるためです。
+`.github/workflows/github-actions-static-checks.yml`は、Hyd3-14/ci の reusable workflow を呼ぶ薄い caller です。実体は`arbitre`（ShellCheck連携。構文・型と、権限・timeoutなどのポリシーを`.github/arbitre.yaml`で検査）、`zizmor`、`pinact`を並列に実行します。集約jobは caller 側に置き、結果を1つの required check「GitHub Actions Static Checks」へまとめます。reusable 経由の check run 名には caller の job id が接頭辞で付き、ruleset と Dependabot auto-merge が完全一致で参照する必須 check 名と合わなくなるためです。
 
 全workflowでは、次の規約を共通baselineとします。
 
@@ -163,7 +163,7 @@ zizmor --collect=all .
 pinact run --check --verify-comment
 ```
 
-`pinact`はversion annotationの検証時にGitHub APIを使うため、必要に応じてstep-levelの`GITHUB_TOKEN`またはローカルの認証済み環境を用意します。`mise run validate`はBaseline CIが呼ぶものと同じtaskで、必須file、空白、secretらしいfile名、workflowのpermissions、template契約、文書の目次、`scripts/tests`のunit test、jactionlint、ShellCheck、gitleaksを実行します。zizmor、pinactは`GitHub Actions Static Checks` workflowで実行します。
+`pinact`はversion annotationの検証時にGitHub APIを使うため、必要に応じてstep-levelの`GITHUB_TOKEN`またはローカルの認証済み環境を用意します。`mise run validate`はBaseline CIが呼ぶものと同じtaskで、必須file、空白、secretらしいfile名、workflowのpermissions、template契約、文書の目次、`scripts/tests`のunit test、arbitre、ShellCheck、gitleaksを実行します。zizmor、pinactは`GitHub Actions Static Checks` workflowで実行します。
 
 ## mise task
 
@@ -174,7 +174,7 @@ task名は全repositoryで次の意味に揃えます。中身はrepositoryご�
 | task | 意味 | baseの状態 |
 | --- | --- | --- |
 | `validate` | mergeの前提になるhard gateをすべて実行する。Baseline CIはこのtaskだけを呼ぶ | 定義済み |
-| `lint` | 変更しない静的検査 | 定義済み（jactionlint、ShellCheck） |
+| `lint` | 変更しない静的検査 | 定義済み（arbitre、ShellCheck） |
 | `fmt` | formatterなどでfileを書き換える | 定義済み（文書の目次を再生成） |
 | `test` | 自動テストを実行する | 定義済み（`scripts/tests`のunit test） |
 | `<対象>:check`、`<対象>:scan` | 特定の対象の検査 | `baseline:check`、`docs:check`、`secrets:scan`を定義済み |
