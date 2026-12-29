@@ -282,12 +282,12 @@ for ecosystem, expected in expected_dependabot_labels.items():
         fail(f"Dependabotのlabel構成が標準と異なります: {ecosystem}: {sorted(actual)}")
 
 static_checks = Path(".github/workflows/github-actions-static-checks.yml").read_text(encoding="utf-8")
-# Hyd3-14/ci の reusable workflow を呼ぶ形では、3 tool の job は ci 側（sha固定）にあるため本文検査をしない。
-# 集約 job は必須 check 名の完全一致のため caller 側に必要で、その有無だけを検査する。
-static_checks_shared = "uses: Hyd3-14/ci/.github/workflows/github-actions-static-checks.yml@" in static_checks
+# Hyd3-14/ci の composite action を呼ぶ形では、3 tool の実行内容は ci 側（sha固定）にあるため本文検査をしない。
+# job の name は必須 check 名との完全一致が要るので、その有無だけを検査する。
+static_checks_shared = "uses: Hyd3-14/ci/actions/github-actions-static-checks@" in static_checks
 if static_checks_shared:
-    if not re.search(r'^\s+name:\s*GitHub Actions Static Checks\s*$', static_checks, flags=re.MULTILINE):
-        fail("GitHub Actions static checksに集約jobが必要です")
+    if not re.search(r'^    name:\s*GitHub Actions Static Checks\s*$', static_checks, flags=re.MULTILINE):
+        fail("GitHub Actions static checksのjob名はGitHub Actions Static Checksにしてください")
 else:
     for tool in ["arbitre", "zizmor", "pinact"]:
         if not re.search(rf'^\s+name:\s*{re.escape(tool)}\s*$', static_checks, flags=re.MULTILINE):

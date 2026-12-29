@@ -57,6 +57,19 @@ class ValidateTemplateScanTest(unittest.TestCase):
         self.assertNotEqual(completed.returncode, 0)
         self.assertIn("旧label参照が残っています", completed.stdout)
 
+    def test_静的チェックのjob名が必須check名と違うと失敗する(self) -> None:
+        workflow = self.root / ".github/workflows/github-actions-static-checks.yml"
+        text = workflow.read_text(encoding="utf-8")
+        workflow.write_text(
+            text.replace("    name: GitHub Actions Static Checks\n", "    name: static-checks\n"),
+            encoding="utf-8",
+        )
+
+        completed = self.validate()
+
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertIn("job名はGitHub Actions Static Checks", completed.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
