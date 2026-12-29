@@ -6,7 +6,7 @@
 minimum_release_age = "7d"
 
 [tools]
-"github:jdx/jactionlint" = "2.2.0"
+"github:jdx/arbitre" = "3.1.0"
 gitleaks = "8.30.1"
 shellcheck = "0.11.0"
 
@@ -33,7 +33,7 @@ run = "./scripts/docs-toc --check"
 [tasks.lint]
 description = "GitHub Actions workflowとshell scriptを静的検査する"
 run = [
-  "jactionlint --shellcheck \"$(command -v shellcheck)\" --pyflakes ''",
+  "arbitre --shellcheck \"$(command -v shellcheck)\" --pyflakes ''",
   "shellcheck scripts/baseline-static-checks",
 ]
 
