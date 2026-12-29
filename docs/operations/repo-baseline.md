@@ -41,7 +41,7 @@
 
 ## GitHub Actions baseline
 
-`.github/workflows/github-actions-static-checks.yml`は、Hyd3-14/ci の reusable workflow を呼ぶ薄い caller です。実体は`arbitre`（ShellCheck連携。構文・型と、権限・timeoutなどのポリシーを`.github/arbitre.yaml`で検査）、`zizmor`、`pinact`を並列に実行します。集約jobは caller 側に置き、結果を1つの required check「GitHub Actions Static Checks」へまとめます。reusable 経由の check run 名には caller の job id が接頭辞で付き、ruleset と Dependabot auto-merge が完全一致で参照する必須 check 名と合わなくなるためです。
+`.github/workflows/github-actions-static-checks.yml`は、Hyd3-14/ci の composite action を1つのjobから呼ぶ薄い caller です。実体は`arbitre`（ShellCheck連携。構文・型と、権限・timeoutなどのポリシーを`.github/arbitre.yaml`で検査）、`zizmor`、`pinact`を直列に実行します。job単位の課金は1分未満を切り上げるため、1 jobにまとめます。このjobの`name`が required check「GitHub Actions Static Checks」になります。ruleset と Dependabot auto-merge が完全一致で参照するので変えないでください。Pull Requestの作成・再open・pushで実行します。
 
 全workflowでは、次の規約を共通baselineとします。
 
